@@ -85,7 +85,8 @@ const {
 } = window.AppCalculations;
 
 // From js/three-scene.js
-const { ThreeScene, resetThreeSceneView } = window.AppThreeScene;
+// A missing or failed preview script must never stop the calculator.
+const { ThreeScene, resetThreeSceneView } = window.AppThreeScene || { ThreeScene: () => null, resetThreeSceneView: () => {} };
 
 // From js/components.js
 const { 
@@ -831,6 +832,7 @@ function App() {
                         dims: dims,
                         boxType: boxType,
                         crateType: crateType,
+                        crateSettings: crateSettings,
                         mainRows: mainRows,
                         supps: supps,
                         runnerConfig: runnerConfig
@@ -843,7 +845,7 @@ function App() {
                     hasNonStandardPreviewPanelQuantity && React.createElement('p', {
                         className: 'three-scene-notice--warning'
                     }, 'The altered panel quantity is included in the calculation but cannot be placed in this assembled 3D preview.'),
-                    boxType === 'crate' && React.createElement('p', null, 'Crate preview shows the calculated structure only. It does not show crate slats or gaps.'),
+                    boxType === 'crate' && React.createElement('p', null, 'Crate slats are drawn from your plank and gap settings for illustration; the quote uses the calculated board sizes.'),
                     extras.length > 0 && React.createElement('p', null, 'Extra supports are included in the quote but are not placed in this 3D preview.')
                 )
             ),

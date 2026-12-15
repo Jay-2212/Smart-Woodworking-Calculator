@@ -11,7 +11,7 @@
  * FILE LOCATION: js/components.js
  * 
  * DEPENDENCIES:
- * - React (loaded globally via CDN in index.html)
+ * - React-compatible API from libs/react-simple.js (loaded locally by index.html)
  * - js/constants.js (must be loaded first)
  *   - Uses: Icons
  * - js/calculations.js (must be loaded first)

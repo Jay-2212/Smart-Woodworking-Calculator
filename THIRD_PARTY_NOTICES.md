@@ -23,4 +23,4 @@ This project changed the wrapper to work with the global `THREE` object. The exa
 
 ## Project-local files
 
-`libs/react-simple.js` is project-local lightweight renderer code, not the React library. `libs/three-minimal.js` is a project-local legacy file and is not loaded by the customer page. Both are covered by this repository’s MIT license unless a file states otherwise.
+`libs/react-simple.js` is project-local lightweight renderer code, not the React library. `js/preview-model.js` and `js/three-scene.js` are project-local preview code. They are covered by this repository’s MIT license unless a file states otherwise.

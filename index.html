@@ -21,7 +21,8 @@ FILE STRUCTURE:
 └── js/
     ├── constants.js       (Magic numbers, icons, error boundary)
     ├── calculations.js    (Pure CFT calculation functions)
-    ├── three-scene.js     (3D structural preview using Three.js)
+    ├── preview-model.js   (Pure 3D preview model: planks, battens, slats)
+    ├── three-scene.js     (3D wooden box preview using Three.js)
     ├── components.js      (Reusable UI components)
     └── app.js             (Main application state and rendering)
 
@@ -29,9 +30,15 @@ LOAD ORDER (CRITICAL):
 JavaScript files MUST be loaded in this exact order:
 1. constants.js      (no dependencies)
 2. calculations.js   (needs constants.js)
-3. three-scene.js    (needs calculations.js)
-4. components.js     (needs constants.js, calculations.js)
-5. app.js            (needs all above)
+3. preview-model.js  (needs calculations.js)
+4. three-scene.js    (needs preview-model.js, Three.js)
+5. components.js     (needs constants.js, calculations.js)
+6. app.js            (needs all above; still works if the preview files fail)
+
+CACHE-BUSTING:
+Local files that change in a release get a `?v=<release date>` query on their
+tag below (for example `?v=20261215`). When you change one of those files, bump
+its `?v` value. Unchanged vendored libraries keep their plain URLs.
 
 Customer pages do not load legacy test scripts. The supported browser suite is
 Playwright (`npm test`); see README.md for setup.
@@ -49,7 +56,7 @@ Playwright (`npm test`); see README.md for setup.
          ==================================================================== -->
     
     <!-- Project-local lightweight renderer; this is not the React library. -->
-    <script src="libs/react-simple.js"></script>
+    <script src="libs/react-simple.js?v=20261215"></script>
     
     <!-- Vendored official Three.js r160 and a locally adapted OrbitControls wrapper. -->
     <script src="libs/three.min.js"></script>
@@ -117,29 +124,37 @@ Playwright (`npm test`); see README.md for setup.
     <script src="js/calculations.js"></script>
 
     <!-- 
-         Module 3: 3D VISUALIZATION
-         File: js/three-scene.js
-         Dependencies: js/calculations.js, Three.js
-         Exports: ThreeScene
+         Module 3: 3D PREVIEW MODEL (pure, no Three.js)
+         File: js/preview-model.js
+         Dependencies: js/calculations.js (getSizeDims)
+         Exports: AppPreviewModel.buildModel
     -->
-    <script src="js/three-scene.js"></script>
+    <script src="js/preview-model.js?v=20261215"></script>
+
+    <!--
+         Module 4: 3D VISUALIZATION
+         File: js/three-scene.js
+         Dependencies: js/preview-model.js, Three.js, OrbitControls
+         Exports: ThreeScene, resetThreeSceneView, getSceneDebugSnapshot
+    -->
+    <script src="js/three-scene.js?v=20261215"></script>
 
     <!-- 
-         Module 4: UI COMPONENTS
+         Module 5: UI COMPONENTS
          File: js/components.js
          Dependencies: js/constants.js, js/calculations.js
          Exports: NumberInput, CalculationRow, SupportCard, BoxTypeSelector
     -->
-    <script src="js/components.js"></script>
+    <script src="js/components.js?v=20261215"></script>
 
     <!-- 
-         Module 5: MAIN APPLICATION
+         Module 6: MAIN APPLICATION
          File: js/app.js
          Dependencies: All above modules
          Exports: App (main component)
          Note: This script initializes the lightweight renderer and renders the app
     -->
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261215"></script>
 
 </body>
 
