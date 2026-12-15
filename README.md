@@ -7,7 +7,7 @@ The live calculator is available at [https://jay-2212.github.io/Smart-Woodworkin
 ## What it does
 
 - Calculates boards, runners, supports, CFT, and cost for Simple, Bottom, and Crate box configurations.
-- Shows a responsive structural 3D preview that can be rotated, zoomed, and reset.
+- Shows a responsive 3D preview of the box as a wooden packing box (planks, battens, runners/skids and crate slats) that can be rotated, zoomed, and reset.
 - Lets the user adjust panel, support, runner, and extra-support values before using a quote.
 - Marks a quote incomplete when required visible values are blank or invalid, and provides a shortcut to the first missing value.
 
@@ -31,7 +31,7 @@ These rules are deliberate business logic. Change them only with an agreed calcu
 4. Enter the rate per CFT and confirm the quote is ready before sharing a price.
 5. Treat the 3D view as a structural aid, not a cutting plan.
 
-The preview supports Simple and Bottom structures, follows the selected support cross-sections, resizes with the viewport, and has a reset button. For crates it shows the calculated structure only, not individual slats or gaps. Extra supports and non-standard panel quantities remain included in the calculation but cannot be placed in the assembled preview.
+The preview supports Simple, Bottom and Crate structures, follows the selected support cross-sections, keeps your viewing angle while you edit, resizes with the viewport, and has a reset button. Boards are drawn as planks for illustration; they are not a cut list. Crate slats are drawn from the plank and gap settings for illustration; the quote uses the calculated board sizes. Extra supports and non-standard panel quantities remain included in the calculation but cannot be placed in the assembled preview. If the preview cannot start on a device, the calculator still works and a message says so.
 
 ## Local development
 
@@ -44,6 +44,8 @@ python3 -m http.server 4173 --bind 127.0.0.1
 Then open [http://127.0.0.1:4173/](http://127.0.0.1:4173/).
 
 The application is built from ordinary browser scripts; there is no application build step and no React dependency. It uses the project’s lightweight renderer plus vendored Three.js r160 and a locally adapted OrbitControls global wrapper.
+
+When you change a local script, bump its `?v=` value in `index.html` (see [ARCHITECTURE.md](ARCHITECTURE.md#cache-busting)).
 
 ## Testing
 
@@ -58,6 +60,8 @@ npm test
 node --check js/app.js
 node --check js/components.js
 node --check js/three-scene.js
+node --check js/preview-model.js
+node --check libs/react-simple.js
 git diff --check
 ```
 
@@ -77,13 +81,14 @@ libs/three.min.js           Vendored official Three.js r160 distribution
 libs/OrbitControlsGlobal.js Locally adapted Three.js OrbitControls global wrapper
 js/constants.js             Shared constants, icons, and validation helpers
 js/calculations.js          CFT and crate calculation functions
-js/three-scene.js           Three.js structural preview lifecycle and rendering
+js/preview-model.js         Pure 3D preview model (planks, battens, crate slats)
+js/three-scene.js           Three.js preview renderer, camera and lifecycle
 js/components.js            Reusable input and display components
 js/app.js                   Quote state, calculation aggregation, and UI assembly
 tests/e2e/                  Playwright browser tests
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the module flow and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for vendor provenance.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the module flow, the renderer, and known calculation questions for the owner, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for vendor provenance.
 
 ## License
 
