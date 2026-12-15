@@ -263,11 +263,26 @@ class SceneController {
 
         this.controls = new THREE.OrbitControls(this.camera, this.canvas);
         this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.2;
+        this.controls.dampingFactor = 0.25;
         this.controls.enablePan = false;
         this.controls.minDistance = 10;
         this.controls.maxDistance = 500;
-        this.controls.addEventListener('change', () => this.invalidate());
+        this.controls.addEventListener('change', () => {
+            this.needsRender = true;
+            this.invalidate();
+        });
+        // Only step the controls while the user is (or was just) moving the view.
+        // Stepping them on other frames would apply leftover damping and nudge
+        // the camera after an unrelated edit.
+        this.controls.addEventListener('start', () => {
+            this.controlsActive = true;
+            this.interacting = true;
+            this.invalidate();
+        });
+        this.controls.addEventListener('end', () => {
+            this.interacting = false;
+            this.invalidate();
+        });
 
         this.resizeObserver = new ResizeObserver(() => {
             if (this.applySize()) this.renderNow();
@@ -298,6 +313,8 @@ class SceneController {
         this.needsRender = false;
         this.raf = 0;
         this.lastTick = 0;
+        this.controlsActive = false;
+        this.interacting = false;
         this.contextLost = false;
         this.disposed = false;
         this.debug = { supportCounts: {}, supportCrossSections: {} };
@@ -429,7 +446,6 @@ class SceneController {
         const shift = center.clone().sub(this.anchor.center);
         this.updateCameraLimits(radius);
         if (Math.abs(ratio - 1) <= SETTLE_RATIO && shift.length() <= this.anchor.radius * SETTLE_RATIO) {
-            this.controls.update();
             return;
         }
         const offset = this.camera.position.clone().sub(this.controls.target);
@@ -493,13 +509,16 @@ class SceneController {
             const now = performance.now();
             // A long gap means the loop was idle, not that frames were slow.
             const sinceLast = this.lastTick ? now - this.lastTick : 16.7;
-            const elapsed = sinceLast > 150 ? 16.7 : sinceLast;
+            const elapsed = sinceLast > 250 ? 16.7 : sinceLast;
             this.lastTick = now;
-            const steps = Math.max(1, Math.min(8, Math.round(elapsed / 16.7)));
+            const steps = Math.max(1, Math.min(15, Math.round(elapsed / 16.7)));
             let moved = false;
-            for (let step = 0; step < steps; step++) {
-                if (this.controls.update()) moved = true;
-                else break;
+            if (this.controlsActive) {
+                for (let step = 0; step < steps; step++) {
+                    if (this.controls.update()) moved = true;
+                    else break;
+                }
+                if (!moved && !this.interacting) this.controlsActive = false;
             }
             if (moved || this.needsRender) this.renderNow();
         } catch (error) {

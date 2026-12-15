@@ -217,7 +217,7 @@ test('the 3D preview uses selected support dimensions and clearly limits crate a
   await expect(page.getByText('Extra supports are included in the quote but are not placed in this 3D preview.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Crate' }).click();
-  await expect(page.getByText('Crate preview shows the calculated structure only. It does not show crate slats or gaps.')).toBeVisible();
+  await expect(page.getByText('Crate slats are drawn from your plank and gap settings for illustration; the quote uses the calculated board sizes.')).toBeVisible();
 });
 
 test('Simple side supports are vertical, interior, face-mounted, and preserve total count across both long sides', async ({ page }) => {
