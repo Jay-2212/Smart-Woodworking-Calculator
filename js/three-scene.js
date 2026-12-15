@@ -272,17 +272,25 @@ class SceneController {
             this.invalidate();
         });
         // Only step the controls while the user is (or was just) moving the view.
-        // Stepping them on other frames would apply leftover damping and nudge
-        // the camera after an unrelated edit.
-        this.controls.addEventListener('start', () => {
+        // The vendored wrapper does not emit 'start' for mouse drags, so pointer
+        // and wheel events on the canvas are watched directly.
+        this.onInteractionStart = () => {
             this.controlsActive = true;
             this.interacting = true;
             this.invalidate();
-        });
-        this.controls.addEventListener('end', () => {
+        };
+        this.onInteractionEnd = () => {
             this.interacting = false;
             this.invalidate();
-        });
+        };
+        this.onWheel = () => {
+            this.controlsActive = true;
+            this.invalidate();
+        };
+        this.canvas.addEventListener('pointerdown', this.onInteractionStart);
+        this.canvas.addEventListener('wheel', this.onWheel, { passive: true });
+        window.addEventListener('pointerup', this.onInteractionEnd);
+        window.addEventListener('pointercancel', this.onInteractionEnd);
 
         this.resizeObserver = new ResizeObserver(() => {
             if (this.applySize()) this.renderNow();
@@ -518,7 +526,13 @@ class SceneController {
                     if (this.controls.update()) moved = true;
                     else break;
                 }
-                if (!moved && !this.interacting) this.controlsActive = false;
+                if (!moved && !this.interacting) {
+                    // Settled: drain the leftover damping now, so a later
+                    // controls.update() cannot nudge the camera after an edit.
+                    for (let drain = 0; drain < 80; drain++) this.controls.update();
+                    this.controlsActive = false;
+                    this.needsRender = true;
+                }
             }
             if (moved || this.needsRender) this.renderNow();
         } catch (error) {
@@ -563,6 +577,10 @@ class SceneController {
         this.resizeObserver.disconnect();
         this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
         this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
+        this.canvas.removeEventListener('pointerdown', this.onInteractionStart);
+        this.canvas.removeEventListener('wheel', this.onWheel);
+        window.removeEventListener('pointerup', this.onInteractionEnd);
+        window.removeEventListener('pointercancel', this.onInteractionEnd);
         if (this.woodMesh) this.woodMesh.geometry.dispose();
         this.shadow.geometry.dispose();
         this.shadow.material.dispose();
